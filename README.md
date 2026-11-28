@@ -25,9 +25,9 @@ journalctl --user -u ataraxia -f
 ## What the PKGBUILD does
 
 * sources: `git+https://git.break.wtf/xenside/ataraxia.git`, `git+.../ataraxia-tl.git`, `meval-2.5` sdist
-* `ataraxia-tl` and `meval` are not in the repos, so both are vendored under
-  `/usr/lib/ataraxia/vendor_ataraxia{tl}` / `vendor_meval` — the package runs on the
-  distro python with no virtualenv and no `uv`
+* `ataraxia-tl` and `meval` are not in the repos, so both are vendored into
+  `/usr/lib/ataraxia/vendor` — the package runs on the distro python with no
+  virtualenv and no `uv`
 * `pkgver()` tracks `r<commits>.<short-sha>`
 
 ## Push to the AUR

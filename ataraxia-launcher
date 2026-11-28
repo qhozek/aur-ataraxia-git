@@ -10,8 +10,7 @@ import runpy
 import sys
 
 sys.path.insert(0, "/usr/lib/ataraxia")
-sys.path.insert(1, "/usr/lib/ataraxia/vendor_ataraxiatl")
-sys.path.insert(2, "/usr/lib/ataraxia/vendor_meval")
+sys.path.insert(1, "/usr/lib/ataraxia/vendor")
 
 if not any(arg == "--data-root" or arg.startswith("--data-root=") for arg in sys.argv[1:]):
     root = os.environ.get("ATARAXIA_DATA_ROOT") or os.path.join(

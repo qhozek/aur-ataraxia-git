@@ -41,7 +41,7 @@ source=(
   'LICENSE'
 )
 sha256sums=('SKIP' 'SKIP' 'a5aa481617f1fd07a5972076cd3aa14e38515ac84b3ff028efdf76371a856765'
-            '97381024827103884f7833b3081e0269c99dc3ca28bfdde76a7359752fd5049b'
+            '5fe4235a33d47986faeddf05a6e15508b4d35f6851610eab2e6c933a289a292d'
             'd10f2ab569d31b58ea0ecae86fd4ce1efb3ca3a6bbb31c562e7df0ac6952d666'
             '0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0')
 
@@ -66,14 +66,15 @@ package() {
 
   # ataraxia-tl exists as a git checkout only: vendor it, the package must run
   # on the distro interpreter without a virtualenv
-  cp -a "$srcdir/ataraxia-tl/ataraxiatl" "$libdir/vendor_ataraxiatl"
-  find "$libdir/vendor_ataraxiatl" -name '__pycache__' -type d -prune -exec rm -rf {} +
+  install -dm755 "$libdir/vendor"
+  cp -a "$srcdir/ataraxia-tl/ataraxiatl" "$libdir/vendor/ataraxiatl"
+  find "$libdir/vendor/ataraxiatl" -name '__pycache__' -type d -prune -exec rm -rf {} +
   install -m644 "$srcdir/ataraxia-tl/LICENSE" \
     "$pkgdir/usr/share/licenses/ataraxia/LICENSE.ataraxia-tl"
 
   # meval is not packaged in the repos and dirties nothing: one module, vendored
   install -Dm644 "$srcdir/meval-${_mevalver}/meval/__init__.py" \
-    "$libdir/vendor_meval/meval/__init__.py"
+    "$libdir/vendor/meval/__init__.py"
   install -Dm644 "$srcdir/meval-${_mevalver}/PKG-INFO" \
     "$pkgdir/usr/share/licenses/ataraxia/LICENSE.meval"
 
