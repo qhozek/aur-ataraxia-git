@@ -1,0 +1,13 @@
+[Unit]
+Description=ataraxia Telegram userbot
+Documentation=https://git.break.wtf/xenside/ataraxia
+After=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/ataraxia
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

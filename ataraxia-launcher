@@ -1,0 +1,24 @@
+#!/usr/bin/python3
+"""Runs the system-wide ataraxia userbot.
+
+Adds the packaged tree and its vendored dependencies to sys.path, puts the
+per-user data root in front of the arguments and hands over to the package.
+"""
+
+import os
+import runpy
+import sys
+
+sys.path.insert(0, "/usr/lib/ataraxia")
+sys.path.insert(1, "/usr/lib/ataraxia/vendor_ataraxiatl")
+sys.path.insert(2, "/usr/lib/ataraxia/vendor_meval")
+
+if not any(arg == "--data-root" or arg.startswith("--data-root=") for arg in sys.argv[1:]):
+    root = os.environ.get("ATARAXIA_DATA_ROOT") or os.path.join(
+        os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share"),
+        "ataraxia",
+    )
+    os.makedirs(root, exist_ok=True)
+    sys.argv[1:1] = ["--data-root", root]
+
+runpy.run_module("ataraxia", run_name="__main__", alter_sys=True)
