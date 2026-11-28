@@ -51,6 +51,22 @@ jobs:
           bsdtar -tf *.pkg.tar.zst | sed -n '1,40p'
           bsdtar -xOf *.pkg.tar.zst .PKGINFO
 
+      - name: Smoke test — install and start
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          # python-grapheme and python-segno are AUR-only, pip covers them here
+          pacman -S --noconfirm --needed python python-aiohttp python-requests \
+            python-emoji python-psutil python-ruamel-yaml python-orjson \
+            python-uvloop python-cryptography python-pip
+          python -m pip install --break-system-packages --quiet grapheme segno
+          pacman -U --noconfirm --assume-installed python-grapheme \
+            --assume-installed python-segno ./*.pkg.tar.zst
+          ataraxia --help | head -3
+          # --no-auth: no credentials, the config is empty, so it must exit cleanly
+          XDG_DATA_HOME=/tmp/smoke ataraxia --no-auth
+          test -d /tmp/smoke/ataraxia
+          echo "smoke test passed"
+
       - uses: actions/upload-artifact@v4
         with:
           name: ataraxia-git-${{ steps.meta.outputs.version }}-any
