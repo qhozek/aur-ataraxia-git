@@ -33,7 +33,7 @@ journalctl --user -u ataraxia -f
 ## Push to the AUR
 
 Registration on the AUR is currently closed, so the package cannot be created there yet.
-Once an account with this SSH key exists, publishing is one push. `.github/workflows/aur-publish.yml`
+Once an account with this SSH key exists, publishing is one push. `.github/workflows/build.yml`
 does it automatically on every change to `PKGBUILD` — add the private key as the
 `AUR_SSH_KEY` repository secret and the workflow regenerates `.SRCINFO` and pushes.
 

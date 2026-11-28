@@ -1,0 +1,99 @@
+name: build and publish
+
+on:
+  push:
+    branches: [master, main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: makepkg in an Arch container
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+      options: --privileged
+    steps:
+      - name: Install build tools
+        run: |
+          pacman -Syu --noconfirm --needed base-devel git openssh
+
+      - name: Create build user
+        run: |
+          useradd -m builder
+          echo 'builder ALL=(ALL) NOPASSWD: ALL' >/etc/sudoers.d/builder
+
+      - uses: actions/checkout@v4
+
+      - name: Read pkgver from the PKGBUILD
+        id: meta
+        run: |
+          chown -R builder:builder "$GITHUB_WORKSPACE"
+          v=$(sudo -u builder bash -c 'source PKGBUILD && echo "$pkgver-$pkgrel"')
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
+      - name: Regenerate .SRCINFO
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          sudo -u builder makepkg --printsrcinfo > .SRCINFO
+          cat .SRCINFO
+
+      - name: makepkg
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          # --nodeps: python-grapheme and python-segno live in the AUR only, and
+          # packaging needs no imports from them
+          sudo -u builder makepkg --nodeps --noconfirm --cleanbuild
+
+      - name: Show the built package
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          ls -la *.pkg.tar.zst
+          bsdtar -tf *.pkg.tar.zst | sed -n '1,40p'
+          bsdtar -xOf *.pkg.tar.zst .PKGINFO
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ataraxia-git-${{ steps.meta.outputs.version }}-any
+          path: "*.pkg.tar.zst"
+          if-no-files-found: error
+
+  publish:
+    name: push to the AUR
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Push PKGBUILD and .SRCINFO
+        env:
+          AUR_SSH_KEY: ${{ secrets.AUR_SSH_KEY }}
+          AUR_USER: ${{ secrets.AUR_USER }}
+          AUR_EMAIL: ${{ secrets.AUR_EMAIL }}
+        run: |
+          set -euo pipefail
+          pkgname=ataraxia-git
+          if [ -z "${AUR_SSH_KEY:-}" ]; then
+            echo "AUR_SSH_KEY secret is not set — the AUR upload stays queued."
+            echo "The package itself is built and attached to this run."
+            exit 0
+          fi
+          install -d -m700 ~/.ssh
+          printf '%s\n' "$AUR_SSH_KEY" > ~/.ssh/aur
+          chmod 600 ~/.ssh/aur
+          ssh-keyscan aur.archlinux.org >> ~/.ssh/known_hosts
+          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/aur -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
+          if ! git clone "ssh://aur@aur.archlinux.org/$pkgname.git" /tmp/aur; then
+            echo "No AUR package under this key yet: an account with this SSH key must exist first."
+            exit 0
+          fi
+          cp PKGBUILD .SRCINFO ataraxia-launcher ataraxia.service /tmp/aur/
+          cd /tmp/aur
+          git config user.name "${AUR_USER:-qhoz}"
+          git config user.email "${AUR_EMAIL:-qhoz@users.noreply.github.com}"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "AUR is already up to date"
+            exit 0
+          fi
+          git commit -m "ataraxia-git: $(grep -m1 '^pkgver=' PKGBUILD | cut -d= -f2)"
+          git push origin master
