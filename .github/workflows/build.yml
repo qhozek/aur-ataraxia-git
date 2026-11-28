@@ -4,6 +4,10 @@ on:
   push:
     branches: [master, main]
   workflow_dispatch:
+  schedule:
+    # Retries the AUR upload a few times a day: the moment an AUR account with
+    # the AUR_SSH_KEY secret exists, the package lands there without a push
+    - cron: '17 */6 * * *'
 
 jobs:
   build:
