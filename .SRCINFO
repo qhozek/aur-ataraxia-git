@@ -22,6 +22,7 @@ pkgbase = ataraxia-git
 	optdepends = ffmpeg: voice and video rendering in modules
 	provides = ataraxia
 	conflicts = ataraxia
+	options = !strip
 	source = git+https://git.break.wtf/xenside/ataraxia.git
 	source = git+https://git.break.wtf/xenside/ataraxia-tl.git
 	source = meval-2.5.tar.gz::https://files.pythonhosted.org/packages/a0/58/2bfffe5a6a1d3d7e9fe2888807a11d220f6cda11af0a41db1170ca9ae6b7/meval-2.5.tar.gz
