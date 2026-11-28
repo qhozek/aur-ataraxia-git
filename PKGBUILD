@@ -38,10 +38,12 @@ source=(
   "meval-${_mevalver}.tar.gz::https://files.pythonhosted.org/packages/a0/58/2bfffe5a6a1d3d7e9fe2888807a11d220f6cda11af0a41db1170ca9ae6b7/meval-${_mevalver}.tar.gz"
   'ataraxia-launcher'
   'ataraxia.service'
+  'LICENSE'
 )
 sha256sums=('SKIP' 'SKIP' 'a5aa481617f1fd07a5972076cd3aa14e38515ac84b3ff028efdf76371a856765'
             '97381024827103884f7833b3081e0269c99dc3ca28bfdde76a7359752fd5049b'
-            'd10f2ab569d31b58ea0ecae86fd4ce1efb3ca3a6bbb31c562e7df0ac6952d666')
+            'd10f2ab569d31b58ea0ecae86fd4ce1efb3ca3a6bbb31c562e7df0ac6952d666'
+            '0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0')
 
 pkgver() {
   cd "$srcdir/ataraxia"
@@ -79,11 +81,6 @@ package() {
   install -m644 "$srcdir/ataraxia.service" \
     "$pkgdir/usr/lib/systemd/user/ataraxia.service"
 
-  if [[ -f /usr/share/licenses/common/AGPL3.txt ]]; then
-    install -m644 /usr/share/licenses/common/AGPL3.txt \
-      "$pkgdir/usr/share/licenses/ataraxia/LICENSE"
-  elif [[ -f "$srcdir/ataraxia/COPYING" ]]; then
-    install -m644 "$srcdir/ataraxia/COPYING" \
-      "$pkgdir/usr/share/licenses/ataraxia/LICENSE"
-  fi
+  # The upstream repo ships no LICENSE file, so the AGPL text rides along
+  install -m644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/ataraxia/LICENSE"
 }
